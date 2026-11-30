@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "TICKETFLOW",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "adminKey",
+      "value": ""
+    },
+    {
+      "key": "performanceId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "목록 조회",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/performances",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "공연 등록",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/performances",
+        "header": [
+          {
+            "key": "x-admin-key",
+            "value": "{{adminKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"TICKETFLOW 테스트 공연\",\n  \"venue\": \"테스트 공연장\",\n  \"starts_at\": \"2026-12-25T19:00:00+09:00\",\n  \"price\": 30000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"performanceId\", String(pm.response.json().performance.id));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "공연 수정",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/performances/{{performanceId}}",
+        "header": [
+          {
+            "key": "x-admin-key",
+            "value": "{{adminKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"수정된 테스트 공연\",\n  \"price\": 40000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "공연 삭제",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/performances/{{performanceId}}",
+        "header": [
+          {
+            "key": "x-admin-key",
+            "value": "{{adminKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
